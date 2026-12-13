@@ -8,6 +8,9 @@
 ---
 
 ## 📋 Tareas Pendientes (Iteración Actual & Infraestructura)
+- [ ] **Bug a Revisar (2026-12-06) — Fallo `400 INVALID_ARGUMENT` al enviar un audio como `ADMIN` (`Requests ending with a model turn are not supported`):**
+  - **Síntoma en logs (`src.agent.orchestrator`):** Al enviar una nota de voz / audio como administrador, todos los modelos del pool de resiliencia (`gemini-3.5-flash` ➔ `gemini-3.7-flash` ➔ `gemini-4-hydrogen` ➔ `gemini-3.6-flash` ➔ `gemini-3.5-flash-lite`) fallan con `400 INVALID_ARGUMENT: Requests ending with a model turn are not supported`.
+  - **Causa probable a auditar cuando se retome:** Revisar cómo el webhook construye el turno `role="user"` cuando el mensaje entrante es audio/voz (probablemente el texto llega vacío, no se adjunta el `Part` de audio ni un mensaje fallback de usuario, dejando el historial de Redis terminando en un turno `role="model"`, y además el fallback de resiliencia reintenta un `400 INVALID_ARGUMENT` no transitorio en todos los modelos).
 - [x] **Etapa 11 Completa — Suite de Administración y Operación SaaS en el Chatbot (`ADMIN`, completado el 2026-11-25 | `5/5` Etapa 11 PASS, `77/79` global):**
   - [x] **1. Gestión de Doctores por nombre y Ficha 360° (`listar_y_gestionar_profesionales`):** Resuelve médicos por nombre/especialidad sin exigir UUID y añade `accion="DETALLE"` (horario, zona horaria, onboarding pendiente y citas activas) en [`src/services/admin_service.py`](src/services/admin_service.py) y [`src/agent/mcp_tools/admin.py`](src/agent/mcp_tools/admin.py).
   - [x] **2. Edición administrativa y baja protegida de médicos:** Implementado `accion="EDITAR"` (nombre, teléfono, especialidad, zona horaria, tarifa, duración y horario) y `"DAR_DE_BAJA"` / `"REACTIVAR_CUENTA"` advirtiendo si existen citas futuras activas (`HAS_ACTIVE_APPOINTMENTS`).
